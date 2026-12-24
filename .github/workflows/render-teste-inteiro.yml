@@ -1,0 +1,35 @@
+name: Teste video inteiro qualidade minima
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/render-teste-inteiro.yml"
+jobs:
+  teste-inteiro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar blend e audio do repo publico
+        run: |
+          curl -fsSL -o portal-dentro-portal.blend https://github.com/srcapivara2-dot/portal-dentro-portal/releases/download/v1/portal-dentro-portal.blend
+          mkdir -p entrada
+          curl -fsSL -o entrada/audio-final-36s.wav https://raw.githubusercontent.com/srcapivara2-dot/portal-dentro-portal/main/entrada/audio-final-36s.wav
+      - name: Baixar Blender
+        run: |
+          curl -fsSL -o blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          tar -xf blender.tar.xz
+      - name: Renderizar video inteiro 864 frames qualidade minima 480p
+        run: |
+          mkdir -p frames
+          time ./blender-4.2.9-linux-x64/blender -b portal-dentro-portal.blend --python render_trecho_baixo.py -- 1 864
+          ls frames | wc -l
+          test "$(ls frames | wc -l)" = "864"
+          ffmpeg -y -framerate 24 -i frames/frame_%04d.png -i entrada/audio-final-36s.wav -c:v libx264 -pix_fmt yuv420p -r 24 -c:a aac -b:a 160k -t 36 teste-inteiro-480p-minima.mp4
+          ffprobe -v error -show_entries format=duration -show_entries stream=width,height,r_frame_rate,codec_type -of default=noprint_wrappers=1 teste-inteiro-480p-minima.mp4
+          ls -lh teste-inteiro-480p-minima.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teste-inteiro-480p-minima
+          path: teste-inteiro-480p-minima.mp4
+          retention-days: 7
