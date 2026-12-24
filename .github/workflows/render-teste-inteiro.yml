@@ -12,9 +12,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Baixar blend e audio do repo publico
         run: |
-          curl -fsSL -o portal-dentro-portal.blend https://github.com/srcapivara2-dot/portal-dentro-portal/releases/download/v1/portal-dentro-portal.blend
+          curl -fsSL -o portal-dentro-portal.blend https://github.com/ceifador12092013-beep/portal-teste-render/releases/download/v1/portal-dentro-portal.blend
           mkdir -p entrada
-          curl -fsSL -o entrada/audio-final-36s.wav https://raw.githubusercontent.com/srcapivara2-dot/portal-dentro-portal/main/entrada/audio-final-36s.wav
+          curl -fsSL -o entrada/audio-final-36s.wav https://raw.githubusercontent.com/ceifador12092013-beep/portal-teste-render/main/entrada/audio-final-36s.wav
       - name: Baixar Blender
         run: |
           curl -fsSL -o blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
